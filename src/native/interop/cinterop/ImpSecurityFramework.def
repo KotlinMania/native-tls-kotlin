@@ -1,0 +1,5 @@
+package = io.github.kotlinmania.nativetls.imp.securityframework.cinterop
+headers = imp_security_framework_wrapper.h
+headerFilter = imp_security_framework_wrapper.h
+compilerOpts = -Isrc/native/interop/cinterop
+staticLibraries = imp_security_framework_wrapper.a
