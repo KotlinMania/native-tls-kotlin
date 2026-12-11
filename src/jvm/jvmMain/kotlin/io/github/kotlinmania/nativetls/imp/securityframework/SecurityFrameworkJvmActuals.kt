@@ -45,8 +45,25 @@ private object ImpSecurityFrameworkJniBridge {
                 return
             }
         }
-        val resourcePath = "io/github/kotlinmania/nativetls/native/$hostPlatform-$hostArch/$libFileName"
-        val stream = ImpSecurityFrameworkJniBridge::class.java.classLoader?.getResourceAsStream(resourcePath)
+        val preferDebug =
+            System.getProperty("kotlinmania.ffi.debug", "").equals("true", ignoreCase = true) ||
+                System.getenv("KOTLINMANIA_FFI_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
+        val resourcePaths =
+            if (preferDebug) {
+                listOf(
+                    "io/github/kotlinmania/nativetls/native/$hostPlatform-$hostArch/debug/$libFileName",
+                    "io/github/kotlinmania/nativetls/native/$hostPlatform-$hostArch/$libFileName",
+                )
+            } else {
+                listOf(
+                    "io/github/kotlinmania/nativetls/native/$hostPlatform-$hostArch/$libFileName",
+                    "io/github/kotlinmania/nativetls/native/$hostPlatform-$hostArch/debug/$libFileName",
+                )
+            }
+        val stream =
+            resourcePaths.firstNotNullOfOrNull { path ->
+                ImpSecurityFrameworkJniBridge::class.java.classLoader?.getResourceAsStream(path)
+            }
         if (stream != null) {
             val suffix = "." + libFileName.substringAfterLast('.')
             val extracted = java.nio.file.Files.createTempFile("nativetls_jni-", suffix).toFile()
